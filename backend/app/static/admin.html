@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a2d">
+    <title>JobFinder | Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/admin/static/favicon.svg">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+    <script src="/admin/static/admin.js" defer></script>
+  </head>
+  <body>
+    <main id="login-view" class="login-view">
+      <section class="login-card">
+        <a class="brand" href="/admin" aria-label="JobFinder Admin home">
+          <span class="brand-mark">J</span>
+          <span>JobFinder <span class="brand-light">Admin</span></span>
+        </a>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in with an administrator account to manage the platform.</p>
+        <form id="login-form" class="form-stack">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <p id="login-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+          <button class="button button-primary button-wide" type="submit">Sign in</button>
+        </form>
+        <p class="login-footnote">Administrator access is managed by your system owner.</p>
+      </section>
+    </main>
+
+    <div id="app-view" class="app-view" hidden>
+      <aside class="sidebar">
+        <a class="brand sidebar-brand" href="/admin">
+          <span class="brand-mark">J</span>
+          <span>JobFinder <span class="brand-light">Admin</span></span>
+        </a>
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="navigation" aria-label="Admin navigation">
+          <button class="nav-item active" type="button" data-view="overview"><span>◫</span> Overview</button>
+          <button class="nav-item" type="button" data-view="jobs"><span>▤</span> Job listings</button>
+          <button class="nav-item" type="button" data-view="users"><span>♙</span> Users</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="account-chip">
+            <span class="avatar">A</span>
+            <span id="account-name" class="account-name"></span>
+          </div>
+          <button id="logout-button" class="nav-item logout-button" type="button"><span>↪</span> Sign out</button>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">JOBFINDER PLATFORM</p>
+            <h1 id="page-title">Overview</h1>
+          </div>
+          <span class="admin-badge"><span></span> Administrator</span>
+        </header>
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <main class="content">
+          <section class="view-panel" data-panel="overview">
+            <div class="welcome-card">
+              <div>
+                <p class="eyebrow">CONTROL CENTER</p>
+                <h2>Manage your job marketplace</h2>
+                <p class="muted">Keep listings current and oversee registered accounts.</p>
+              </div>
+              <span class="welcome-illustration" aria-hidden="true">✦</span>
+            </div>
+            <div class="stat-grid">
+              <article class="stat-card">
+                <span class="stat-icon jobs-icon">▤</span>
+                <p class="stat-label">Total job listings</p>
+                <p id="stat-jobs" class="stat-value">—</p>
+                <p class="stat-caption">Active and inactive</p>
+              </article>
+              <article class="stat-card">
+                <span class="stat-icon users-icon">♙</span>
+                <p class="stat-label">Registered accounts</p>
+                <p id="stat-users" class="stat-value">—</p>
+                <p class="stat-caption">Candidates and admins</p>
+              </article>
+            </div>
+            <section class="panel-card quick-actions">
+              <div>
+                <h3>Quick actions</h3>
+                <p class="muted">Keep your marketplace up to date.</p>
+              </div>
+              <div class="action-row">
+                <button class="button button-primary" type="button" data-view-target="jobs">Manage jobs <span>→</span></button>
+                <button class="button button-secondary" type="button" data-view-target="users">View users <span>→</span></button>
+              </div>
+            </section>
+          </section>
+
+          <section class="view-panel" data-panel="jobs" hidden>
+            <div class="section-heading">
+              <div>
+                <h2>Job listings</h2>
+                <p class="muted">Create, edit, publish, and deactivate roles.</p>
+              </div>
+              <button id="add-job-button" class="button button-primary" type="button"><span>＋</span> Add a job</button>
+            </div>
+            <form id="job-search-form" class="toolbar">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="job-query" type="search" placeholder="Search title, company, location" aria-label="Search jobs">
+              </label>
+              <button class="button button-secondary" type="submit">Search</button>
+            </form>
+            <div class="table-card">
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>ROLE</th><th>LOCATION</th><th>TYPE</th><th>SALARY</th><th>STATUS</th><th></th></tr></thead>
+                  <tbody id="jobs-table"></tbody>
+                </table>
+              </div>
+              <div id="jobs-pagination" class="pagination"></div>
+            </div>
+          </section>
+
+          <section class="view-panel" data-panel="users" hidden>
+            <div class="section-heading">
+              <div>
+                <h2>User accounts</h2>
+                <p class="muted">Review accounts and control access to the application.</p>
+              </div>
+            </div>
+            <form id="user-search-form" class="toolbar">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="user-query" type="search" placeholder="Search name or email" aria-label="Search users">
+              </label>
+              <button class="button button-secondary" type="submit">Search</button>
+            </form>
+            <div class="table-card">
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>USER</th><th>ROLE</th><th>LOCATION</th><th>JOINED</th><th>STATUS</th><th></th></tr></thead>
+                  <tbody id="users-table"></tbody>
+                </table>
+              </div>
+              <div id="users-pagination" class="pagination"></div>
+            </div>
+            <p class="table-footnote">Account controls do not change administrator permissions. To grant admin access, use trusted database administration.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="job-dialog" class="job-dialog">
+      <form id="job-form" class="dialog-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">JOB LISTING</p><h2 id="job-dialog-title">Add a job</h2></div>
+          <button id="close-job-dialog" class="icon-button" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <div class="dialog-fields">
+          <label for="job-title">Job title</label>
+          <input id="job-title" name="title" required minlength="2" maxlength="180">
+          <label for="job-company">Company</label>
+          <input id="job-company" name="company" required minlength="2" maxlength="160">
+          <label for="job-location">Location</label>
+          <input id="job-location" name="location" required minlength="2" maxlength="160">
+          <label for="job-type">Employment type</label>
+          <select id="job-type" name="employment_type" required>
+            <option value="full_time">Full time</option>
+            <option value="part_time">Part time</option>
+            <option value="contract">Contract</option>
+            <option value="internship">Internship</option>
+          </select>
+          <div class="field-pair">
+            <div><label for="job-salary-min">Minimum salary</label><input id="job-salary-min" name="salary_min" type="number" min="0" step="0.01" placeholder="Optional"></div>
+            <div><label for="job-salary-max">Maximum salary</label><input id="job-salary-max" name="salary_max" type="number" min="0" step="0.01" placeholder="Optional"></div>
+          </div>
+          <label for="job-description">Description</label>
+          <textarea id="job-description" name="description" rows="5" required minlength="10"></textarea>
+          <label class="checkbox-label"><input id="job-remote" name="is_remote" type="checkbox"> Remote role</label>
+        </div>
+        <div class="dialog-actions">
+          <button id="cancel-job-dialog" class="button button-secondary" type="button">Cancel</button>
+          <button id="save-job-button" class="button button-primary" type="submit">Save listing</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
