@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
+import '../widgets/social_sign_in_buttons.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -29,6 +30,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (mounted) context.go('/jobs');
     } catch (error) {
       if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(apiErrorMessage(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _signInWith(Future<void> Function() signIn) async {
+    setState(() => _loading = true);
+    try {
+      await signIn();
+      if (mounted) context.go('/jobs');
+    } catch (error) {
+      if (mounted && error is! SocialLoginCancelled) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(apiErrorMessage(error))));
@@ -138,6 +155,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ),
                               )
                             : const Text('Sign in'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SocialSignInButtons(
+                      enabled: !_loading,
+                      onGoogle: () => _signInWith(
+                        () => ref.read(authProvider.notifier).loginWithGoogle(),
+                      ),
+                      onFacebook: () => _signInWith(
+                        () =>
+                            ref.read(authProvider.notifier).loginWithFacebook(),
                       ),
                     ),
                     const SizedBox(height: 20),
