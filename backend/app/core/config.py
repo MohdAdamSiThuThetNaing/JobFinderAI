@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(default_factory=list)
+    google_server_client_id: str | None = None
+    facebook_app_id: str | None = None
+    facebook_app_secret: SecretStr | None = None
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"

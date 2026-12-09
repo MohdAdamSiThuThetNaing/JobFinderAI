@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.users import UserOut
@@ -16,6 +18,14 @@ class LoginRequest(BaseModel):
 
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+
+
+class SocialLoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    provider: Literal["google", "facebook"]
+    credential: str = Field(min_length=10, max_length=8192)
+    nonce: str | None = Field(default=None, max_length=256)
 
 
 class TokenResponse(BaseModel):

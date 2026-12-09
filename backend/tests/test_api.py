@@ -2,7 +2,9 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
+from app.core.social_auth import InvalidSocialCredential, SocialProfile
 from app.models.job import Job
+from app.models.social_identity import SocialIdentity
 from app.models.user import User
 
 
@@ -63,6 +65,45 @@ def test_register_login_and_profile_update(client) -> None:
     )
     assert login.status_code == 200
     assert login.json()["token_type"] == "bearer"
+
+
+def test_social_sign_in_creates_then_reuses_provider_identity(client, monkeypatch) -> None:
+    profile = SocialProfile(
+        provider="google",
+        subject="google-user-123",
+        email="new.user@gmail.com",
+        full_name="New User",
+        email_verified=True,
+    )
+    monkeypatch.setattr(
+        "app.api.routes.auth.verify_google_credential",
+        lambda _credential, _settings: profile,
+    )
+    payload = {"provider": "google", "credential": "test-credential-123"}
+
+    created = client.post("/api/v1/auth/social", json=payload)
+    assert created.status_code == 200
+    user_id = created.json()["user"]["id"]
+
+    signed_in = client.post("/api/v1/auth/social", json=payload)
+    assert signed_in.status_code == 200
+    assert signed_in.json()["user"]["id"] == user_id
+    assert client.app.state.test_session.query(SocialIdentity).count() == 1
+
+
+def test_invalid_social_sign_in_credentials_are_rejected(client, monkeypatch) -> None:
+    def reject_credential(_credential, _settings):
+        raise InvalidSocialCredential("bad token")
+
+    monkeypatch.setattr(
+        "app.api.routes.auth.verify_google_credential",
+        reject_credential,
+    )
+    response = client.post(
+        "/api/v1/auth/social",
+        json={"provider": "google", "credential": "invalid-credential"},
+    )
+    assert response.status_code == 401
 
 
 def test_jobs_search_filters_and_pagination(client) -> None:
