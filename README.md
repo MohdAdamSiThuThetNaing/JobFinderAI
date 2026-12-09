@@ -16,6 +16,11 @@ in Flutter build arguments, assets, or network requests.
 To manage job listings and user accounts in a browser, start the backend and
 open `http://localhost:8000/admin`. Sign in with an administrator account.
 
+Registration supports email/password, Google, and Facebook sign-in. Configure
+provider IDs in `ios/Flutter/AuthConfig.xcconfig`, pass Google client IDs with
+Flutter `--dart-define` flags, and set backend verification settings in
+`backend/.env`; see [backend/README.md](./backend/README.md).
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

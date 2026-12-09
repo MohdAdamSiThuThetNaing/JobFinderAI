@@ -48,6 +48,48 @@ uvicorn app.main:app --reload
 Set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL in `.env`, for example
 `postgresql+psycopg://postgres:postgres@localhost:5432/jobfinder_ai`.
 
+### Google and Facebook sign-in
+
+The app's registration screen supports email/password, Google, and Facebook.
+Before using social sign-in:
+
+1. Set `GOOGLE_SERVER_CLIENT_ID` in `backend/.env` to the Google **Web/server
+   OAuth client ID**.
+2. Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` in `backend/.env`. The app
+   secret is backend-only and must never be added to Flutter, iOS configuration,
+   or source control. The API verifies Google ID tokens and Facebook tokens
+   before issuing its own bearer token.
+3. Configure the iOS app identifiers in `ios/Flutter/AuthConfig.xcconfig`.
+   Create it from `ios/Flutter/AuthConfig.xcconfig.example` and provide the
+   Facebook App ID and Client Token, Google iOS client ID, its reversed URL
+   scheme, and the same Google Web/server client ID.
+4. Apply the migration from the backend virtual environment:
+
+   ```bash
+   cd backend
+   source .venv/bin/activate
+   alembic upgrade head
+   ```
+
+5. Pass both Google client IDs to Flutter at build time and run the app. For a
+   physical iPhone, use the Mac's LAN IP for `API_BASE_URL`:
+
+   ```bash
+   flutter run \
+     --dart-define=API_BASE_URL=http://YOUR_MAC_LAN_IP:8000/api/v1 \
+     --dart-define=GOOGLE_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID \
+     --dart-define=GOOGLE_SERVER_CLIENT_ID=YOUR_WEB_CLIENT_ID
+   ```
+
+Existing email/password accounts are linked to a social identity when the
+verified provider email matches. New social users are registered as candidates.
+On iOS, Facebook Limited Login is supported and its signed ID token, audience,
+issuer, expiry, and nonce are verified server-side.
+
+The iOS build includes Google and Facebook login options. App Store submissions
+that offer third-party sign-in may also need Sign in with Apple under Apple's
+login-services requirements.
+
 ## API overview
 
 All versioned endpoints use the `/api/v1` prefix.
@@ -56,6 +98,7 @@ All versioned endpoints use the `/api/v1` prefix.
 | --- | --- | --- | --- |
 | `POST` | `/auth/register` | Register a candidate and return a bearer token | No |
 | `POST` | `/auth/login` | Sign in and return a bearer token | No |
+| `POST` | `/auth/social` | Sign in or register with Google or Facebook | No |
 | `GET` | `/users/me` | Read the authenticated candidate profile | Yes |
 | `PATCH` | `/users/me` | Update profile fields | Yes |
 | `GET` | `/admin/jobs` | List active and inactive job listings | Admin |
